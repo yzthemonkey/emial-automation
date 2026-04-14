@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Digest</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background:#f4f5f7;font-family:'Inter',Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#1a1a2e;">
+
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f5f7;">
+<tr><td align="center" style="padding:24px 12px;">
+
+  <!-- Outer container -->
+  <table width="680" cellpadding="0" cellspacing="0" style="max-width:680px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+
+    <!-- ── HEADER ── -->
+    <tr>
+      <td style="background:linear-gradient(135deg,#16213e 0%,#0f3460 60%,#533483 100%);padding:28px 32px;">
+        <table width="100%" cellpadding="0" cellspacing="0">
+          <tr>
+            <td>
+              <div style="font-size:22px;font-weight:700;color:#e2e8f0;letter-spacing:-0.5px;">📈 Daily Market Digest</div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:4px;">{{ run_date }} &nbsp;·&nbsp; {{ run_time }} UTC &nbsp;·&nbsp; ~3 min read</div>
+            </td>
+            <td align="right">
+              <div style="font-size:11px;color:#64748b;text-align:right;">Powered by yfinance, Google News &amp; Claude AI</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <!-- ── MARKET OVERVIEW ── -->
+    <tr>
+      <td style="padding:20px 32px 0 32px;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:10px;">Market Overview</div>
+        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+          <tr>
+            {% for idx in indices %}
+            <td width="33%" style="padding:12px 14px;background:#f8fafc;border-radius:6px;text-align:center;{% if not loop.last %}border-right:4px solid #f4f5f7;{% endif %}">
+              <div style="font-size:11px;color:#64748b;font-weight:600;">{{ idx.name }}</div>
+              <div style="font-size:20px;font-weight:700;color:#1a1a2e;margin:4px 0;">{{ "{:,.2f}".format(idx.level) }}</div>
+              <div style="font-size:13px;font-weight:600;color:{% if idx.change_pct >= 0 %}#16a34a{% else %}#dc2626{% endif %};">
+                {% if idx.change_pct >= 0 %}▲{% else %}▼{% endif %} {{ "%.2f"|format(idx.change_pct|abs) }}%
+              </div>
+            </td>
+            {% endfor %}
+          </tr>
+        </table>
+        <div style="margin-top:10px;font-size:12px;color:#475569;background:#f1f5f9;padding:8px 12px;border-radius:4px;border-left:3px solid
+          {% if sentiment == 'bullish' %}#16a34a
+          {% elif sentiment == 'bearish' %}#dc2626
+          {% else %}#f59e0b{% endif %};">
+          {{ sentiment_text }}
+        </div>
+      </td>
+    </tr>
+
+    <!-- ── TOP MACRO NEWS ── -->
+    <tr>
+      <td style="padding:20px 32px 0 32px;">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:10px;">🌍 Big News &amp; Macro <span style="font-weight:400;font-size:10px;">(past 24h)</span></div>
+        {% if macro_news %}
+        <table width="100%" cellpadding="0" cellspacing="0>
+          {% for item in macro_news %}
+          <tr>
+            <td style="padding:9px 0;border-bottom:1px solid #f1f5f9;">
+              <a href="{{ item.link }}" style="color:#1e40af;text-decoration:none;font-size:13px;font-weight:600;line-height:1.4;">{{ item.title }}</a>
+              <div style="font-size:10px;color:#94a3b8;margin-top:2px;">{{ item.source }} &nbsp;·&nbsp; {{ item.published_str }}</div>
+              {% if item.analysis %}
+              <div style="margin-top:5px;font-size:12px;color:#374151;background:#f0fdf4;border-left:3px solid #22c55e;padding:6px 10px;border-radius:0 4px 4px 0;line-height:1.5;">
+                {{ item.analysis }}
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% else %}
+        <div style="color:#94a3b8;font-size:13px;font-style:italic;">No major macro news found in the past 24 hours.</div>
+        {% endif %}
+      </td>
+    </tr>
+
+    <!-- ── CATEGORY SECTIONS ── -->
+    {% for cat in categories %}
+    <tr>
+      <td style="padding:20px 32px 0 32px;">
+
+        <!-- Category header -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:2px solid {{ cat.color }};padding-bottom:6px;margin-bottom:12px;">
+          <tr>
+            <td><span style="font-size:14px;font-weight:700;color:#1a1a2e;">{{ cat.icon }} {{ cat.name }}</span></td>
+            <td align="right"><span style="font-size:11px;color:#64748b;">{{ cat.tickers|join(" · ") }}</span></td>
+          </tr>
+        </table>
+
+        <!-- Price table — condensed: TICKER, PRICE, CHANGE, VOLUME, SIGNAL -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-bottom:14px;">
+          <tr style="background:#f8fafc;">
+            <th style="padding:6px 8px;text-align:left;font-size:10px;color:#64748b;font-weight:600;">TICKER</th>
+            <th style="padding:6px 8px;text-align:right;font-size:10px;color:#64748b;font-weight:600;">PRICE</th>
+            <th style="padding:6px 8px;text-align:right;font-size:10px;color:#64748b;font-weight:600;">CHG%</th>
+            <th style="padding:6px 8px;text-align:right;font-size:10px;color:#64748b;font-weight:600;">VOL</th>
+            <th style="padding:6px 8px;text-align:left;font-size:10px;color:#64748b;font-weight:600;">SIGNAL</th>
+          </tr>
+          {% for row in cat.rows %}
+          <tr style="background:{% if loop.index is odd %}#ffffff{% else %}#f9fafb{% endif %};">
+            <td style="padding:7px 8px;font-weight:700;color:#1a1a2e;font-size:13px;">{{ row.symbol }}</td>
+            <td style="padding:7px 8px;text-align:right;font-size:12px;color:#1a1a2e;">{{ "${:,.2f}".format(row.price) if row.price else "—" }}</td>
+            <td style="padding:7px 8px;text-align:right;font-size:12px;font-weight:600;color:
+              {% if row.change_pct is none %}#94a3b8
+              {% elif row.change_pct >= 3 %}#15803d
+              {% elif row.change_pct >= 0 %}#16a34a
+              {% elif row.change_pct <= -3 %}#b91c1c
+              {% else %}#dc2626{% endif %};">
+              {% if row.change_pct is not none %}{% if row.change_pct >= 0 %}+{% endif %}{{ "%.2f"|format(row.change_pct) }}%{% else %}—{% endif %}
+            </td>
+            <td style="padding:7px 8px;text-align:right;font-size:11px;color:
+              {% if row.volume_ratio is not none and row.volume_ratio >= 2.0 %}#d97706{% else %}#64748b{% endif %};">
+              {% if row.volume_ratio is not none %}{{ "%.1f"|format(row.volume_ratio) }}×{% else %}—{% endif %}
+            </td>
+            <td style="padding:7px 8px;font-size:10px;">
+              {% if row.alerts %}
+                {% for alert in row.alerts %}
+                <span style="display:inline-block;background:{% if alert.severity == 'high' %}#fee2e2{% else %}#fef9c3{% endif %};color:{% if alert.severity == 'high' %}#991b1b{% else %}#92400e{% endif %};padding:2px 5px;border-radius:3px;margin-right:2px;margin-bottom:2px;font-size:10px;font-weight:600;">{{ alert.type | upper | replace("_", " ") }}</span>
+                {% endfor %}
+              {% else %}
+                <span style="color:#94a3b8;font-size:11px;">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+
+        <!-- Alert details with AI analysis -->
+        {% set cat_alerts = [] %}
+        {% for row in cat.rows %}{% for a in row.alerts %}{% if cat_alerts.append(a) %}{% endif %}{% endfor %}{% endfor %}
+        {% if cat_alerts %}
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:10px;">
+          {% for alert in cat_alerts %}
+          <tr>
+            <td style="padding:6px 0 8px 0;border-left:3px solid {% if alert.severity == 'high' %}#ef4444{% else %}#f59e0b{% endif %};padding-left:10px;">
+              <span style="font-weight:700;font-size:12px;color:#1a1a2e;">{{ alert.symbol }}</span>
+              <span style="font-size:12px;color:#475569;"> — {{ alert.message }}</span>
+              {% if alert.analysis %}
+              <div style="margin-top:4px;font-size:12px;color:#374151;background:#fefce8;border-left:3px solid #fde047;padding:5px 10px;border-radius:0 4px 4px 0;line-height:1.5;">
+                {{ alert.analysis }}
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% endif %}
+
+        <!-- Category news (top-1 only gets AI analysis) -->
+        {% if cat.news %}
+        <div style="font-size:10px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Category News</div>
+        <table width="100%" cellpadding="0" cellspacing="0">
+          {% for item in cat.news %}
+          <tr>
+            <td style="padding:7px 0;border-bottom:1px solid #f1f5f9;">
+              <a href="{{ item.link }}" style="color:#1e40af;text-decoration:none;font-size:12px;line-height:1.4;">{{ item.title }}</a>
+              <span style="font-size:10px;color:#94a3b8;"> · {{ item.published_str }}</span>
+              {% if item.analysis %}
+              <div style="margin-top:4px;font-size:12px;color:#374151;background:#f0fdf4;border-left:3px solid #22c55e;padding:5px 10px;border-radius:0 4px 4px 0;line-height:1.5;">
+                {{ item.analysis }}
+              </div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% endif %}
+
+        <!-- Per-ticker news for movers with AI analysis -->
+        {% for row in cat.rows %}
+        {% if row.ticker_news %}
+        <div style="margin-top:8px;background:#eff6ff;border-radius:4px;padding:10px 12px;">
+          <div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-bottom:6px;">{{ row.symbol }} — Breaking News</div>
+          {% for item in row.ticker_news %}
+          <div style="padding:5px 0;border-bottom:1px solid #dbeafe;">
+            <a href="{{ item.link }}" style="color:#1e40af;text-decoration:none;font-size:12px;">{{ item.title }}</a>
+            <span style="font-size:10px;color:#93c5fd;"> · {{ item.published_str }}</span>
+            {% if item.analysis %}
+            <div style="margin-top:4px;font-size:12px;color:#374151;background:#e0f2fe;border-left:3px solid #38bdf8;padding:5px 10px;border-radius:0 4px 4px 0;line-height:1.5;">
+              {{ item.analysis }}
+            </div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+      </td>
+    </tr>
+    {% endfor %}
+
+    <!-- ── QUIET TICKERS ── -->
+    {% if quiet_tickers %}
+    <tr>
+      <td style="padding:16px 32px 0 32px;">
+        <div style="background:#f8fafc;border-radius:4px;padding:10px 14px;font-size:12px;color:#64748b;">
+          <span style="font-weight:600;">No unusual activity:</span> {{ quiet_tickers | join(", ") }}
+        </div>
+      </td>
+    </tr>
+    {% endif %}
+
+    <!-- ── MARKET TAKEAWAY ── -->
+    {% if market_summary %}
+    <tr>
+      <td style="padding:24px 32px 0 32px;">
+        <div style="background:linear-gradient(135deg,#16213e 0%,#0f3460 100%);border-radius:8px;padding:20px 24px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;margin-bottom:8px;">Market Takeaway</div>
+          <div style="font-size:14px;color:#e2e8f0;line-height:1.7;font-weight:400;">{{ market_summary }}</div>
+        </div>
+      </td>
+    </tr>
+    {% endif %}
+
+    <!-- ── FOOTER ── -->
+    <tr>
+      <td style="padding:24px 32px;border-top:1px solid #e2e8f0;margin-top:24px;">
+        <div style="font-size:10px;color:#94a3b8;line-height:1.6;">
+          Data sourced from Yahoo Finance via yfinance &amp; Google News RSS. AI analysis powered by Claude (Anthropic).
+          This digest is for informational purposes only and does not constitute financial advice.
+        </div>
+      </td>
+    </tr>
+
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

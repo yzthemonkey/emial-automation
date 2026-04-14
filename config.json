@@ -1,0 +1,39 @@
+{
+  "categories": {
+    "Mega 7": ["AAPL", "MSFT", "GOOG", "AMZN", "META", "NVDA", "TSLA"],
+    "Chinese Tech": ["BABA", "PDD", "JD", "BIDU", "NIO"],
+    "Quantum Computing": ["IONQ", "QBTS", "RGTI", "QUBT"],
+    "AI Infrastructure": ["NVDA", "TSM", "ASML", "AMD", "AVGO"]
+  },
+  "indices": ["^GSPC", "^IXIC", "^VIX"],
+  "index_names": {
+    "^GSPC": "S&P 500",
+    "^IXIC": "NASDAQ",
+    "^VIX": "VIX"
+  },
+  "category_news_queries": {
+    "Mega 7": ["big tech regulation", "FAANG earnings", "Apple Microsoft Google Amazon Meta"],
+    "Chinese Tech": ["china tech stocks nasdaq", "US china trade tech", "china ADR delisting"],
+    "Quantum Computing": ["quantum computing stocks", "quantum technology breakthrough", "IonQ Rigetti D-Wave"],
+    "AI Infrastructure": ["AI chips semiconductor", "nvidia TSMC ASML", "AI infrastructure spending capex"]
+  },
+  "macro_news_queries": [
+    "stock market today",
+    "federal reserve interest rate",
+    "trade war tariff",
+    "oil price energy",
+    "trump policy economy",
+    "inflation cpi jobs report",
+    "geopolitical risk war"
+  ],
+  "email": "zengyflalala@gmail.com",
+  "vol_alert_zscore": 1.5,
+  "iv_hv_ratio_alert": [0.8, 1.2],
+  "big_move_threshold_pct": 3.0,
+  "high_volume_multiplier": 2.0,
+  "news_max_macro": 5,
+  "news_max_per_category": 3,
+  "news_max_movers": 3,
+  "hv_window": 20,
+  "hv_lookback_days": 504
+}

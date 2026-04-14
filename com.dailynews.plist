@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.dailynews.stockdigest</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/yifengzeng/Documents/Code/daily news/venv/bin/python3</string>
+        <string>/Users/yifengzeng/Documents/Code/daily news/main.py</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/yifengzeng/Documents/Code/daily news</string>
+
+    <!-- Runs at 5:00 PM every day (after US market close at 4 PM ET).
+         Adjust Hour to match your local timezone offset from ET.
+         e.g. if you're in PT (UTC-7): set Hour to 14 for 2 PM PT = 5 PM ET -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>17</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <!-- launchd reruns missed jobs when the machine wakes, unlike cron -->
+    <key>StandardOutPath</key>
+    <string>/Users/yifengzeng/Documents/Code/daily news/logs/stdout.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/yifengzeng/Documents/Code/daily news/logs/stderr.log</string>
+
+    <!-- Keep the job alive if it crashes -->
+    <key>RunAtLoad</key>
+    <false/>
+</dict>
+</plist>
